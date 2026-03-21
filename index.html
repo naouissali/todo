@@ -11,219 +11,241 @@
 </head>
 <body>
 
-  <!-- ════════════════════════════════════════
-       NOTIFICATION TOAST
-  ════════════════════════════════════════ -->
-  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+  <!-- ══════════════════════════════════════
+       AUTH SCREEN
+  ══════════════════════════════════════ -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-bg-grid"></div>
+    <div class="auth-card">
 
-  <!-- ════════════════════════════════════════
-       UNDO BAR
-  ════════════════════════════════════════ -->
-  <div id="undo-bar" class="undo-bar" aria-live="polite">
-    <span id="undo-msg">Task deleted</span>
-    <button id="undo-btn" class="undo-action-btn">Undo</button>
-  </div>
-
-  <!-- ════════════════════════════════════════
-       SIDEBAR
-  ════════════════════════════════════════ -->
-  <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
-    <div class="sidebar-logo">
-      <span class="logo-icon">✦</span>
-      <span class="logo-text">Taski</span>
-    </div>
-
-    <!-- Stats -->
-    <div class="sidebar-stats">
-      <div class="stat-card" id="stat-total">
-        <span class="stat-num" id="s-total">0</span>
-        <span class="stat-label">Total</span>
+      <div class="auth-logo">
+        <span class="auth-logo-icon">✦</span>
+        <span class="auth-logo-text">Taski</span>
       </div>
-      <div class="stat-card accent" id="stat-pending">
-        <span class="stat-num" id="s-pending">0</span>
-        <span class="stat-label">Pending</span>
+      <p class="auth-tagline">Do things that matter.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="tab-login" role="tab" aria-selected="true">Sign In</button>
+        <button class="auth-tab" id="tab-signup" role="tab" aria-selected="false">Sign Up</button>
       </div>
-      <div class="stat-card success" id="stat-done">
-        <span class="stat-num" id="s-done">0</span>
-        <span class="stat-label">Done</span>
-      </div>
-    </div>
 
-    <!-- Filters -->
-    <nav class="filter-nav" aria-label="Task filters">
-      <p class="nav-section-label">View</p>
-      <button class="filter-btn active" data-filter="all">
-        <span class="filter-icon">◈</span> All Tasks
-      </button>
-      <button class="filter-btn" data-filter="pending">
-        <span class="filter-icon">◌</span> Pending
-      </button>
-      <button class="filter-btn" data-filter="completed">
-        <span class="filter-icon">◉</span> Completed
-      </button>
-      <p class="nav-section-label">Priority</p>
-      <button class="filter-btn" data-filter="high">
-        <span class="filter-icon pri-dot high"></span> High Priority
-      </button>
-      <button class="filter-btn" data-filter="medium">
-        <span class="filter-icon pri-dot medium"></span> Medium Priority
-      </button>
-      <button class="filter-btn" data-filter="low">
-        <span class="filter-icon pri-dot low"></span> Low Priority
-      </button>
-    </nav>
-
-    <!-- Theme toggle -->
-    <div class="sidebar-footer">
-      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode">
-        <span id="theme-icon">☀</span>
-        <span id="theme-label">Light Mode</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- ════════════════════════════════════════
-       MOBILE TOPBAR
-  ════════════════════════════════════════ -->
-  <header class="mobile-topbar" aria-label="Mobile header">
-    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-    <span class="mobile-logo">✦ Taski</span>
-    <button class="theme-toggle-mobile" id="theme-toggle-mobile" aria-label="Toggle theme">
-      <span id="theme-icon-mobile">☀</span>
-    </button>
-  </header>
-  <div class="sidebar-overlay" id="sidebar-overlay"></div>
-
-  <!-- ════════════════════════════════════════
-       MAIN CONTENT
-  ════════════════════════════════════════ -->
-  <main class="main" id="main-content">
-
-    <!-- Header -->
-    <div class="main-header">
-      <div class="header-left">
-        <h1 class="main-title" id="view-title">All Tasks</h1>
-        <p class="main-subtitle" id="view-subtitle">Organize your day, one task at a time.</p>
-      </div>
-      <div class="header-right">
-        <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <input
-            type="search"
-            id="search-input"
-            class="search-input"
-            placeholder="Search tasks…"
-            aria-label="Search tasks"
-            autocomplete="off"
-          />
+      <!-- Login -->
+      <div class="auth-panel active" id="panel-login">
+        <div class="form-group">
+          <label class="auth-label" for="login-email">Email</label>
+          <input type="email" id="login-email" class="auth-input" placeholder="you@example.com" autocomplete="email" />
         </div>
-      </div>
-    </div>
-
-    <!-- Add task form -->
-    <section class="add-task-section" aria-label="Add new task">
-      <div class="add-task-card">
-        <div class="add-task-row main-row">
-          <input
-            type="text"
-            id="task-input"
-            class="task-input"
-            placeholder="What needs to be done?"
-            aria-label="New task title"
-            maxlength="200"
-            autocomplete="off"
-          />
-          <button class="add-btn" id="add-btn" aria-label="Add task">
-            <span class="add-btn-icon">+</span>
-            <span class="add-btn-text">Add</span>
-          </button>
-        </div>
-        <div class="add-task-row meta-row">
-          <div class="meta-field">
-            <label for="task-priority" class="meta-label">Priority</label>
-            <select id="task-priority" class="meta-select" aria-label="Task priority">
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
-          <div class="meta-field">
-            <label for="task-due" class="meta-label">Due Date</label>
-            <input type="date" id="task-due" class="meta-input" aria-label="Task due date" />
-          </div>
-          <div class="meta-field notes-field">
-            <label for="task-notes" class="meta-label">Notes</label>
-            <input type="text" id="task-notes" class="meta-input" placeholder="Optional note…" aria-label="Task notes" maxlength="300" />
+        <div class="form-group">
+          <label class="auth-label" for="login-password">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="login-password" class="auth-input" placeholder="••••••••" autocomplete="current-password" />
+            <button class="pw-toggle" data-target="login-password" aria-label="Toggle password visibility" type="button">👁</button>
           </div>
         </div>
+        <div id="login-error" class="auth-error" hidden></div>
+        <button class="auth-submit" id="login-btn">Sign In →</button>
+        <p class="auth-switch">No account? <button class="auth-link" id="go-signup">Create one</button></p>
       </div>
-    </section>
 
-    <!-- Task list -->
-    <section class="task-list-section" aria-label="Task list">
-      <div class="list-header">
-        <span class="task-count" id="task-count">0 tasks</span>
-        <div class="sort-wrap">
-          <label for="sort-select" class="sort-label">Sort by</label>
-          <select id="sort-select" class="sort-select" aria-label="Sort tasks">
-            <option value="date-added">Date Added</option>
-            <option value="due-date">Due Date</option>
-            <option value="priority">Priority</option>
-            <option value="name">Name</option>
-          </select>
+      <!-- Sign Up -->
+      <div class="auth-panel" id="panel-signup">
+        <div class="form-group">
+          <label class="auth-label" for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" class="auth-input" placeholder="Ali Naouiss" autocomplete="name" />
         </div>
-      </div>
-
-      <ul class="task-list" id="task-list" aria-label="Tasks" aria-live="polite"></ul>
-
-      <!-- Empty state -->
-      <div class="empty-state" id="empty-state" hidden>
-        <div class="empty-icon">✦</div>
-        <p class="empty-title">No tasks here</p>
-        <p class="empty-sub">Add a task above to get started.</p>
-      </div>
-    </section>
-  </main>
-
-  <!-- ════════════════════════════════════════
-       EDIT MODAL
-  ════════════════════════════════════════ -->
-  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="edit-modal">
-      <div class="modal-header">
-        <h2 class="modal-title" id="modal-title">Edit Task</h2>
-        <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
-      </div>
-      <div class="modal-body">
-        <label for="edit-title" class="form-label">Title</label>
-        <input type="text" id="edit-title" class="form-input" maxlength="200" />
-
-        <label for="edit-notes" class="form-label">Notes</label>
-        <textarea id="edit-notes" class="form-textarea" rows="3" maxlength="500" placeholder="Add notes…"></textarea>
-
-        <div class="form-row">
-          <div class="form-col">
-            <label for="edit-priority" class="form-label">Priority</label>
-            <select id="edit-priority" class="form-select">
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-          <div class="form-col">
-            <label for="edit-due" class="form-label">Due Date</label>
-            <input type="date" id="edit-due" class="form-input" />
+        <div class="form-group">
+          <label class="auth-label" for="signup-email">Email</label>
+          <input type="email" id="signup-email" class="auth-input" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="auth-label" for="signup-password">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="signup-password" class="auth-input" placeholder="Min. 6 characters" autocomplete="new-password" />
+            <button class="pw-toggle" data-target="signup-password" aria-label="Toggle password visibility" type="button">👁</button>
           </div>
         </div>
+        <div class="form-group">
+          <label class="auth-label" for="signup-confirm">Confirm Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="signup-confirm" class="auth-input" placeholder="••••••••" autocomplete="new-password" />
+            <button class="pw-toggle" data-target="signup-confirm" aria-label="Toggle password visibility" type="button">👁</button>
+          </div>
+        </div>
+        <div id="signup-error" class="auth-error" hidden></div>
+        <button class="auth-submit" id="signup-btn">Create Account →</button>
+        <p class="auth-switch">Already have an account? <button class="auth-link" id="go-login">Sign in</button></p>
       </div>
-      <div class="modal-footer">
-        <button class="btn-cancel" id="modal-cancel">Cancel</button>
-        <button class="btn-save" id="modal-save">Save Changes</button>
-      </div>
+
     </div>
   </div>
+
+  <!-- ══════════════════════════════════════
+       APP (hidden until logged in)
+  ══════════════════════════════════════ -->
+  <div id="app-wrapper" hidden>
+
+    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+    <div id="undo-bar" class="undo-bar" aria-live="polite">
+      <span id="undo-msg">Task deleted</span>
+      <button id="undo-btn" class="undo-action-btn">Undo</button>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+      <div class="sidebar-logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">Taski</span>
+      </div>
+
+      <!-- User badge -->
+      <div class="user-badge" id="user-badge">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <span class="user-name" id="user-name">User</span>
+          <span class="user-email-disp" id="user-email-disp">user@email.com</span>
+        </div>
+        <button class="logout-btn" id="logout-btn" title="Sign out" aria-label="Sign out">⏻</button>
+      </div>
+
+      <div class="sidebar-stats">
+        <div class="stat-card"><span class="stat-num" id="s-total">0</span><span class="stat-label">Total</span></div>
+        <div class="stat-card accent"><span class="stat-num" id="s-pending">0</span><span class="stat-label">Pending</span></div>
+        <div class="stat-card success"><span class="stat-num" id="s-done">0</span><span class="stat-label">Done</span></div>
+      </div>
+
+      <nav class="filter-nav" aria-label="Task filters">
+        <p class="nav-section-label">View</p>
+        <button class="filter-btn active" data-filter="all"><span class="filter-icon">◈</span> All Tasks</button>
+        <button class="filter-btn" data-filter="pending"><span class="filter-icon">◌</span> Pending</button>
+        <button class="filter-btn" data-filter="completed"><span class="filter-icon">◉</span> Completed</button>
+        <p class="nav-section-label">Priority</p>
+        <button class="filter-btn" data-filter="high"><span class="filter-icon pri-dot high"></span> High Priority</button>
+        <button class="filter-btn" data-filter="medium"><span class="filter-icon pri-dot medium"></span> Medium Priority</button>
+        <button class="filter-btn" data-filter="low"><span class="filter-icon pri-dot low"></span> Low Priority</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode">
+          <span id="theme-icon">☀</span>
+          <span id="theme-label">Light Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MOBILE TOPBAR -->
+    <header class="mobile-topbar" aria-label="Mobile header">
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="mobile-logo">✦ Taski</span>
+      <button class="theme-toggle-mobile" id="theme-toggle-mobile" aria-label="Toggle theme">
+        <span id="theme-icon-mobile">☀</span>
+      </button>
+    </header>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- MAIN -->
+    <main class="main" id="main-content">
+      <div class="main-header">
+        <div class="header-left">
+          <h1 class="main-title" id="view-title">All Tasks</h1>
+          <p class="main-subtitle" id="view-subtitle">Organize your day, one task at a time.</p>
+        </div>
+        <div class="header-right">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="search-input" class="search-input" placeholder="Search tasks…" aria-label="Search tasks" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <section class="add-task-section" aria-label="Add new task">
+        <div class="add-task-card">
+          <div class="add-task-row main-row">
+            <input type="text" id="task-input" class="task-input" placeholder="What needs to be done?" aria-label="New task title" maxlength="200" autocomplete="off" />
+            <button class="add-btn" id="add-btn" aria-label="Add task">
+              <span class="add-btn-icon">+</span>
+              <span class="add-btn-text">Add</span>
+            </button>
+          </div>
+          <div class="add-task-row meta-row">
+            <div class="meta-field">
+              <label for="task-priority" class="meta-label">Priority</label>
+              <select id="task-priority" class="meta-select" aria-label="Task priority">
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label for="task-due" class="meta-label">Due Date</label>
+              <input type="date" id="task-due" class="meta-input" aria-label="Task due date" />
+            </div>
+            <div class="meta-field notes-field">
+              <label for="task-notes" class="meta-label">Notes</label>
+              <input type="text" id="task-notes" class="meta-input" placeholder="Optional note…" aria-label="Task notes" maxlength="300" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="task-list-section" aria-label="Task list">
+        <div class="list-header">
+          <span class="task-count" id="task-count">0 tasks</span>
+          <div class="sort-wrap">
+            <label for="sort-select" class="sort-label">Sort by</label>
+            <select id="sort-select" class="sort-select" aria-label="Sort tasks">
+              <option value="date-added">Date Added</option>
+              <option value="due-date">Due Date</option>
+              <option value="priority">Priority</option>
+              <option value="name">Name</option>
+            </select>
+          </div>
+        </div>
+        <ul class="task-list" id="task-list" aria-label="Tasks" aria-live="polite"></ul>
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon">✦</div>
+          <p class="empty-title">No tasks here</p>
+          <p class="empty-sub">Add a task above to get started.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="edit-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-title">Edit Task</h2>
+          <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+        </div>
+        <div class="modal-body">
+          <label for="edit-title" class="form-label">Title</label>
+          <input type="text" id="edit-title" class="form-input" maxlength="200" />
+          <label for="edit-notes" class="form-label">Notes</label>
+          <textarea id="edit-notes" class="form-textarea" rows="3" maxlength="500" placeholder="Add notes…"></textarea>
+          <div class="form-row">
+            <div class="form-col">
+              <label for="edit-priority" class="form-label">Priority</label>
+              <select id="edit-priority" class="form-select">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="form-col">
+              <label for="edit-due" class="form-label">Due Date</label>
+              <input type="date" id="edit-due" class="form-input" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" id="modal-cancel">Cancel</button>
+          <button class="btn-save" id="modal-save">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end #app-wrapper -->
 
   <script src="app.js"></script>
 </body>

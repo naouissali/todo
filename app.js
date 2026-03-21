@@ -1,4 +1,358 @@
 /**
+ * ═══════════════════════════════════════
+ *  AUTH MODULE — Login / Sign Up
+ *  Uses localStorage to store accounts.
+ *  Each user's tasks are scoped by email.
+ * ═══════════════════════════════════════
+ */
+
+/* ── DOM refs ── */
+const authScreen    = document.getElementById('auth-screen');
+const appWrapper    = document.getElementById('app-wrapper');
+
+const tabLogin      = document.getElementById('tab-login');
+const tabSignup     = document.getElementById('tab-signup');
+const panelLogin    = document.getElementById('panel-login');
+const panelSignup   = document.getElementById('panel-signup');
+
+const loginEmail    = document.getElementById('login-email');
+const loginPassword = document.getElementById('login-password');
+const loginError    = document.getElementById('login-error');
+const loginBtn      = document.getElementById('login-btn');
+
+const signupName    = document.getElementById('signup-name');
+const signupEmail   = document.getElementById('signup-email');
+const signupPassword= document.getElementById('signup-password');
+const signupConfirm = document.getElementById('signup-confirm');
+const signupError   = document.getElementById('signup-error');
+const signupBtn     = document.getElementById('signup-btn');
+
+const goSignup      = document.getElementById('go-signup');
+const goLogin       = document.getElementById('go-login');
+const logoutBtn     = document.getElementById('logout-btn');
+
+const userNameEl    = document.getElementById('user-name');
+const userEmailEl   = document.getElementById('user-email-disp');
+const userAvatarEl  = document.getElementById('user-avatar');
+
+/* ── Current session ── */
+let currentUser = null; // { name, email }
+
+/* ── Account storage helpers ── */
+function getAccounts() {
+  try { return JSON.parse(localStorage.getItem('taski-accounts') || '{}'); }
+  catch { return {}; }
+}
+
+function saveAccounts(accounts) {
+  localStorage.setItem('taski-accounts', JSON.stringify(accounts));
+}
+
+/** Simple hash — NOT cryptographic, fine for a demo/local app */
+function hashPassword(pw) {
+  let hash = 0;
+  for (let i = 0; i < pw.length; i++) {
+    hash = (Math.imul(31, hash) + pw.charCodeAt(i)) | 0;
+  }
+  return hash.toString(16);
+}
+
+/* ── Session persistence ── */
+function saveSession(user) {
+  localStorage.setItem('taski-session', JSON.stringify(user));
+}
+
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem('taski-session')); }
+  catch { return null; }
+}
+
+function clearSession() {
+  localStorage.removeItem('taski-session');
+}
+
+/* ── Show / hide error ── */
+function showAuthError(el, msg) {
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+function clearAuthError(el) {
+  el.hidden = true;
+  el.textContent = '';
+}
+
+/* ── Tab switching ── */
+function showTab(tab) {
+  if (tab === 'login') {
+    tabLogin.classList.add('active');
+    tabSignup.classList.remove('active');
+    panelLogin.classList.add('active');
+    panelSignup.classList.remove('active');
+    tabLogin.setAttribute('aria-selected', 'true');
+    tabSignup.setAttribute('aria-selected', 'false');
+    clearAuthError(loginError);
+    loginEmail.focus();
+  } else {
+    tabSignup.classList.add('active');
+    tabLogin.classList.remove('active');
+    panelSignup.classList.add('active');
+    panelLogin.classList.remove('active');
+    tabSignup.setAttribute('aria-selected', 'true');
+    tabLogin.setAttribute('aria-selected', 'false');
+    clearAuthError(signupError);
+    signupName.focus();
+  }
+}
+
+tabLogin.addEventListener('click', () => showTab('login'));
+tabSignup.addEventListener('click', () => showTab('signup'));
+goSignup.addEventListener('click', () => showTab('signup'));
+goLogin.addEventListener('click', () => showTab('login'));
+
+/* ── Real-time validation helpers ── */
+
+/** Mark a field as invalid with a message */
+function setFieldError(input, msg) {
+  input.classList.add('input-error');
+  let hint = input.parentElement.querySelector('.field-hint');
+  if (!hint) {
+    // pw-wrap parent or direct parent
+    const container = input.closest('.pw-wrap') || input.parentElement;
+    hint = document.createElement('span');
+    hint.className = 'field-hint error-hint';
+    container.after(hint);
+  }
+  hint.textContent = msg;
+  hint.hidden = false;
+}
+
+/** Clear error state from a field */
+function clearFieldError(input) {
+  input.classList.remove('input-error');
+  input.classList.remove('input-valid');
+  const container = input.closest('.pw-wrap') || input.parentElement;
+  const hint = container.parentElement ? container.parentElement.querySelector('.field-hint') : null;
+  if (hint) hint.hidden = true;
+}
+
+/** Mark a field as valid */
+function setFieldValid(input) {
+  input.classList.remove('input-error');
+  input.classList.add('input-valid');
+  const container = input.closest('.pw-wrap') || input.parentElement;
+  const hint = container.parentElement ? container.parentElement.querySelector('.field-hint') : null;
+  if (hint) hint.hidden = true;
+}
+
+/** Validate login form — returns true if valid */
+function validateLoginForm() {
+  let valid = true;
+  const email = loginEmail.value.trim();
+  const pw    = loginPassword.value;
+
+  if (!email) {
+    setFieldError(loginEmail, 'Email is required');
+    valid = false;
+  } else if (!email.includes('@') || !email.includes('.')) {
+    setFieldError(loginEmail, 'Enter a valid email address');
+    valid = false;
+  } else {
+    setFieldValid(loginEmail);
+  }
+
+  if (!pw) {
+    setFieldError(loginPassword, 'Password is required');
+    valid = false;
+  } else {
+    setFieldValid(loginPassword);
+  }
+
+  // Toggle button state
+  loginBtn.disabled = !valid;
+  loginBtn.classList.toggle('btn-disabled', !valid);
+  return valid;
+}
+
+/** Validate signup form — returns true if valid */
+function validateSignupForm() {
+  let valid = true;
+  const name    = signupName.value.trim();
+  const email   = signupEmail.value.trim();
+  const pw      = signupPassword.value;
+  const confirm = signupConfirm.value;
+
+  if (!name) {
+    setFieldError(signupName, 'Name is required');
+    valid = false;
+  } else {
+    setFieldValid(signupName);
+  }
+
+  if (!email) {
+    setFieldError(signupEmail, 'Email is required');
+    valid = false;
+  } else if (!email.includes('@') || !email.includes('.')) {
+    setFieldError(signupEmail, 'Enter a valid email address');
+    valid = false;
+  } else {
+    setFieldValid(signupEmail);
+  }
+
+  if (!pw) {
+    setFieldError(signupPassword, 'Password is required');
+    valid = false;
+  } else if (pw.length < 6) {
+    setFieldError(signupPassword, 'Minimum 6 characters');
+    valid = false;
+  } else {
+    setFieldValid(signupPassword);
+  }
+
+  if (!confirm) {
+    setFieldError(signupConfirm, 'Please confirm your password');
+    valid = false;
+  } else if (pw && confirm !== pw) {
+    setFieldError(signupConfirm, 'Passwords do not match');
+    valid = false;
+  } else if (pw && confirm === pw) {
+    setFieldValid(signupConfirm);
+  }
+
+  signupBtn.disabled = !valid;
+  signupBtn.classList.toggle('btn-disabled', !valid);
+  return valid;
+}
+
+/* Attach live validation listeners */
+[loginEmail, loginPassword].forEach(el => {
+  el.addEventListener('input', () => { clearFieldError(el); validateLoginForm(); });
+  el.addEventListener('blur',  () => validateLoginForm());
+});
+
+[signupName, signupEmail, signupPassword, signupConfirm].forEach(el => {
+  el.addEventListener('input', () => { clearFieldError(el); validateSignupForm(); });
+  el.addEventListener('blur',  () => validateSignupForm());
+});
+
+/* Start with buttons disabled until forms are touched */
+loginBtn.disabled  = true;
+loginBtn.classList.add('btn-disabled');
+signupBtn.disabled = true;
+signupBtn.classList.add('btn-disabled');
+
+/* ── Password visibility toggles ── */
+document.querySelectorAll('.pw-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.target);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  });
+});
+
+/* ── Sign Up ── */
+signupBtn.addEventListener('click', handleSignup);
+signupConfirm.addEventListener('keydown', e => { if (e.key === 'Enter') handleSignup(); });
+
+function handleSignup() {
+  clearAuthError(signupError);
+  signupBtn.disabled = false;
+  signupBtn.classList.remove('btn-disabled');
+  if (!validateSignupForm()) { signupBtn.disabled = false; signupBtn.classList.remove('btn-disabled'); return; }
+
+  const name    = signupName.value.trim();
+  const email   = signupEmail.value.trim().toLowerCase();
+  const pw      = signupPassword.value;
+  const accounts = getAccounts();
+
+  if (accounts[email]) {
+    setFieldError(signupEmail, 'This email is already registered');
+    signupBtn.disabled = false;
+    signupBtn.classList.remove('btn-disabled');
+    return showAuthError(signupError, 'An account with this email already exists.');
+  }
+
+  accounts[email] = { name, email, pw: hashPassword(pw) };
+  saveAccounts(accounts);
+  loginUser({ name, email });
+}
+
+/* ── Sign In ── */
+loginBtn.addEventListener('click', handleLogin);
+loginPassword.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+
+function handleLogin() {
+  clearAuthError(loginError);
+  // Re-enable button in case it was disabled, to allow manual retry
+  loginBtn.disabled = false;
+  loginBtn.classList.remove('btn-disabled');
+  if (!validateLoginForm()) { loginBtn.disabled = false; loginBtn.classList.remove('btn-disabled'); return; }
+
+  const email = loginEmail.value.trim().toLowerCase();
+  const pw    = loginPassword.value;
+  const accounts = getAccounts();
+  const account  = accounts[email];
+
+  if (!account || account.pw !== hashPassword(pw)) {
+    setFieldError(loginEmail, ' ');
+    setFieldError(loginPassword, ' ');
+    loginEmail.classList.add('input-error');
+    loginPassword.classList.add('input-error');
+    return showAuthError(loginError, 'Incorrect email or password.');
+  }
+
+  clearFieldError(loginEmail);
+  clearFieldError(loginPassword);
+  loginUser(account);
+}
+
+/* ── Enter app ── */
+function loginUser(user) {
+  currentUser = user;
+  saveSession(user);
+
+  // Update sidebar user badge
+  userNameEl.textContent   = user.name;
+  userEmailEl.textContent  = user.email;
+  userAvatarEl.textContent = user.name.charAt(0).toUpperCase();
+
+  // Fade out auth, show app
+  authScreen.classList.add('fade-out');
+  setTimeout(() => {
+    authScreen.hidden = true;
+    appWrapper.hidden = false;
+    // Init the to-do app for this user
+    initApp();
+  }, 380);
+}
+
+/* ── Logout ── */
+logoutBtn.addEventListener('click', () => {
+  currentUser = null;
+  clearSession();
+  tasks = [];
+  authScreen.hidden = false;
+  authScreen.classList.remove('fade-out');
+  appWrapper.hidden = true;
+  // Reset login form
+  loginEmail.value = '';
+  loginPassword.value = '';
+  loginEmail.focus();
+  showTab('login');
+});
+
+/* ── Auto-login from session ── */
+(function checkSession() {
+  const session = loadSession();
+  if (session) {
+    loginUser(session);
+  } else {
+    authScreen.hidden = false;
+    loginEmail.focus();
+  }
+})();
+
+/**
  * ═══════════════════════════════════════════════════════
  *  TASKI — app.js
  *  Full-featured To-Do app with:
@@ -91,7 +445,7 @@ let editingTaskId = null; // Task currently open in edit modal
 /** Load tasks from localStorage */
 function loadTasks() {
   try {
-    const raw = localStorage.getItem('taski-tasks');
+    const raw = localStorage.getItem('taski-tasks-' + (currentUser ? currentUser.email : 'guest'));
     tasks = raw ? JSON.parse(raw) : [];
   } catch (e) {
     tasks = [];
@@ -100,7 +454,7 @@ function loadTasks() {
 
 /** Save tasks to localStorage */
 function saveTasks() {
-  localStorage.setItem('taski-tasks', JSON.stringify(tasks));
+  localStorage.setItem('taski-tasks-' + (currentUser ? currentUser.email : 'guest'), JSON.stringify(tasks));
 }
 
 /* ─────────────────────────────────────────────
@@ -130,9 +484,19 @@ function createTask(title, priority = 'medium', due = '', notes = '') {
 function handleAddTask() {
   const title = taskInput.value.trim();
   if (!title) {
+    taskInput.classList.add('input-error');
+    taskInput.placeholder = 'Task title is required!';
     shakeElement(taskInput);
+    taskInput.focus();
+    // Auto-clear error state
+    taskInput.addEventListener('input', function clearErr() {
+      taskInput.classList.remove('input-error');
+      taskInput.placeholder = 'What needs to be done?';
+      taskInput.removeEventListener('input', clearErr);
+    });
     return;
   }
+  taskInput.classList.remove('input-error');
   const task = createTask(
     title,
     taskPriority.value,
@@ -186,7 +550,25 @@ function saveEditModal() {
   const task = findTask(editingTaskId);
   if (!task) return;
   const newTitle = editTitle.value.trim();
-  if (!newTitle) { shakeElement(editTitle); return; }
+  if (!newTitle) {
+    editTitle.classList.add('input-error');
+    editTitle.placeholder = 'Title cannot be empty!';
+    shakeElement(editTitle);
+    editTitle.focus();
+    editTitle.addEventListener('input', function clearErr() {
+      editTitle.classList.remove('input-error');
+      editTitle.placeholder = '';
+      modalSave.disabled = false;
+      modalSave.classList.remove('btn-disabled');
+      editTitle.removeEventListener('input', clearErr);
+    });
+    modalSave.disabled = true;
+    modalSave.classList.add('btn-disabled');
+    return;
+  }
+  editTitle.classList.remove('input-error');
+  modalSave.disabled = false;
+  modalSave.classList.remove('btn-disabled');
   task.title    = newTitle;
   task.notes    = editNotes.value.trim();
   task.priority = editPriority.value;
@@ -708,7 +1090,7 @@ document.addEventListener('keydown', e => {
    INIT
 ───────────────────────────────────────────── */
 
-(function init() {
+function initApp() {
   loadTheme();
   loadTasks();
   renderAll();
@@ -731,4 +1113,4 @@ document.addEventListener('keydown', e => {
   const todayStr = new Date().toISOString().split('T')[0];
   taskDue.min = todayStr;
   editDue.min = todayStr;
-})();
+}
